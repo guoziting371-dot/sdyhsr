@@ -1,0 +1,2127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>圣诞节约会地点测试 · 双人神秘数字版</title>
+  <style>
+    :root {
+      --bg-deep: #0F2922;
+      --bg-card: #14332A;
+      --bg-card-soft: rgba(20, 51, 42, 0.88);
+      --gold: #D4AF37;
+      --gold-dim: rgba(212, 175, 55, 0.35);
+      --candle: #FDE68A;
+      --candle-soft: rgba(253, 230, 138, 0.16);
+      --ivory: #F8F3E6;
+      --muted: #B8C7BE;
+      --crimson: #9F2B2B;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-deep);
+      color: var(--ivory);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(253, 230, 138, 0.12) 0%, transparent 55%),
+        radial-gradient(circle at 15% 85%, rgba(212, 175, 55, 0.08) 0%, transparent 45%),
+        linear-gradient(180deg, #0F2922 0%, #091B16 100%);
+      position: relative;
+    }
+
+    /* Subtle Snowfall */
+    .snow-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .snowflake {
+      position: absolute;
+      top: -12px;
+      color: rgba(253, 230, 138, 0.35);
+      font-size: 10px;
+      user-select: none;
+      animation: fall linear infinite;
+    }
+    @keyframes fall {
+      0% { transform: translateY(-10px) translateX(0); opacity: 0; }
+      15% { opacity: 0.7; }
+      85% { opacity: 0.6; }
+      100% { transform: translateY(105vh) translateX(18px); opacity: 0; }
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 18px 16px 36px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Envelope Frame Card */
+    .envelope-card {
+      background: var(--bg-card-soft);
+      border: 1.5px solid var(--gold);
+      border-radius: 18px;
+      padding: 24px 20px;
+      position: relative;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), inset 0 0 24px rgba(253, 230, 138, 0.05);
+    }
+    .envelope-card::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border: 1px solid rgba(212, 175, 55, 0.32);
+      border-radius: 13px;
+      pointer-events: none;
+    }
+
+    .serif-title {
+      font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+      letter-spacing: 0.04em;
+    }
+
+    .badge-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border: 1px solid var(--gold-dim);
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--candle);
+      background: rgba(212, 175, 55, 0.1);
+      letter-spacing: 0.08em;
+    }
+
+    h1.main-title {
+      margin: 12px 0 8px;
+      font-size: 25px;
+      line-height: 1.35;
+      color: var(--candle);
+      text-shadow: 0 0 18px rgba(253, 230, 138, 0.25);
+    }
+
+    .sub-desc {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .hero-svg-wrap {
+      margin: 18px auto 16px;
+      width: 100%;
+      max-width: 280px;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      border: 1.5px solid var(--gold);
+      border-radius: 14px;
+      padding: 15px 18px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.2s ease, background 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+    .btn:active {
+      transform: scale(0.98);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.24), rgba(253, 230, 138, 0.14));
+      color: var(--candle);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.34), rgba(253, 230, 138, 0.2));
+    }
+    .btn-solid-gold {
+      background: linear-gradient(135deg, #D4AF37 0%, #FDE68A 100%);
+      color: #0F2922;
+      border-color: #FDE68A;
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.3);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border-color: rgba(212, 175, 55, 0.4);
+      font-size: 14px;
+      padding: 12px 16px;
+    }
+
+    .entry-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .entry-btn {
+      justify-content: space-between;
+      padding: 16px 18px;
+      text-align: left;
+    }
+    .entry-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .entry-title {
+      display: block;
+      font-size: 16px;
+      color: var(--candle);
+      font-weight: 600;
+    }
+    .entry-sub {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 400;
+      margin-top: 2px;
+    }
+
+    /* Matcher Section on Home */
+    .matcher-box {
+      margin-top: 18px;
+    }
+    .matcher-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 22px 0 14px;
+      color: var(--gold);
+      font-size: 12px;
+      letter-spacing: 0.12em;
+    }
+    .matcher-divider::before,
+    .matcher-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+    }
+
+    /* Quiz View */
+    .quiz-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .back-pill {
+      background: rgba(20, 51, 42, 0.9);
+      border: 1px solid var(--gold-dim);
+      color: var(--ivory);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .progress-text {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--candle);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.06em;
+    }
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+      border: 1px solid rgba(212, 175, 55, 0.25);
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold), var(--candle));
+      border-radius: 999px;
+      transition: width 0.28s ease;
+    }
+
+    .q-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .q-num-badge {
+      font-size: 12px;
+      color: var(--gold);
+      border: 1px solid var(--gold-dim);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+    .q-title {
+      font-size: 18px;
+      line-height: 1.5;
+      color: var(--ivory);
+      margin: 0 0 18px;
+      font-weight: 600;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: rgba(15, 41, 34, 0.78);
+      border: 1px solid rgba(212, 175, 55, 0.38);
+      border-radius: 13px;
+      padding: 13px 14px;
+      color: var(--ivory);
+      font-size: 14.5px;
+      line-height: 1.48;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+    }
+    .option-btn:hover {
+      border-color: var(--candle);
+      background: rgba(253, 230, 138, 0.1);
+    }
+    .option-btn.selected {
+      border-color: var(--candle);
+      background: rgba(212, 175, 55, 0.22);
+      box-shadow: 0 0 14px rgba(253, 230, 138, 0.18);
+    }
+    .option-letter {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid var(--gold);
+      color: var(--candle);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    .quiz-footer-actions {
+      margin-top: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Personal Result View */
+    .wax-seal-wrap {
+      margin: 22px auto 18px;
+      width: 156px;
+      height: 156px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, rgba(253, 230, 138, 0.25), rgba(212, 175, 55, 0.1) 60%, rgba(15, 41, 34, 0.9) 100%);
+      border: 2px solid var(--gold);
+      box-shadow: 0 0 36px rgba(253, 230, 138, 0.25), inset 0 0 22px rgba(212, 175, 55, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      animation: pulseGlow 2.8s ease-in-out infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 28px rgba(253, 230, 138, 0.22), inset 0 0 20px rgba(212, 175, 55, 0.22); }
+      50% { box-shadow: 0 0 46px rgba(253, 230, 138, 0.42), inset 0 0 28px rgba(212, 175, 55, 0.35); }
+    }
+    .seal-label {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      color: var(--gold);
+      margin-bottom: 2px;
+    }
+    .seal-digit {
+      font-family: "Songti SC", Georgia, serif;
+      font-size: 72px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--candle);
+      text-shadow: 0 0 20px rgba(253, 230, 138, 0.55);
+    }
+
+    .mystery-hint-box {
+      background: rgba(15, 41, 34, 0.72);
+      border: 1px dashed var(--gold-dim);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 13.5px;
+      color: var(--ivory);
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    /* Matcher Selector */
+    .num-selector-group {
+      margin-bottom: 16px;
+    }
+    .num-selector-label {
+      font-size: 13px;
+      color: var(--candle);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .num-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+    .num-chip {
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      border: 1.5px solid rgba(212, 175, 55, 0.4);
+      background: rgba(15, 41, 34, 0.85);
+      color: var(--ivory);
+      font-size: 18px;
+      font-weight: 700;
+      font-family: "Songti SC", Georgia, serif;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+    .num-chip:hover {
+      border-color: var(--candle);
+    }
+    .num-chip.active {
+      background: linear-gradient(135deg, #D4AF37, #FDE68A);
+      color: #0F2922;
+      border-color: #FDE68A;
+      box-shadow: 0 0 14px rgba(253, 230, 138, 0.38);
+      transform: translateY(-2px);
+    }
+
+    /* Reveal Card */
+    .reveal-illustration {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid var(--gold-dim);
+      background: radial-gradient(circle at 50% 35%, rgba(253, 230, 138, 0.12), rgba(10, 28, 23, 0.9));
+      padding: 12px;
+      margin: 14px 0 16px;
+      display: flex;
+      justify-content: center;
+    }
+    .reveal-place-name {
+      font-size: 21px;
+      line-height: 1.4;
+      color: var(--candle);
+      margin: 6px 0 12px;
+      text-align: center;
+    }
+    .info-block {
+      background: rgba(15, 41, 34, 0.72);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin-bottom: 12px;
+    }
+    .info-block-title {
+      font-size: 12px;
+      color: var(--gold);
+      letter-spacing: 0.1em;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    .info-block p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ivory);
+    }
+    .todo-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 14px;
+      color: var(--ivory);
+    }
+    .todo-list li {
+      margin-bottom: 5px;
+    }
+    .todo-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Toast & Modal */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(20, 51, 42, 0.96);
+      border: 1px solid var(--gold);
+      color: var(--candle);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 50;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 18, 15, 0.86);
+      backdrop-filter: blur(4px);
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 400px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1.5px solid var(--gold);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+    }
+    .poster-preview-img {
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      border: 1px solid var(--gold-dim);
+      display: block;
+      margin: 10px 0 12px;
+    }
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
+
+  <main class="app-shell">
+    <!-- VIEW 1: HOME -->
+    <section id="viewHome" class="envelope-card">
+      <div style="text-align:center;">
+        <span class="badge-tag">✦ 2026 圣诞夜神秘信封 ✦</span>
+        <h1 class="main-title serif-title">圣诞节约会地点<br/>双人神秘合拍测试</h1>
+        <p class="sub-desc">各自完成 22 道冬夜直觉题，获取你的神秘数字。<br/>当两个数字在信封中相遇，专属约会地才会揭晓。</p>
+      </div>
+
+      <div class="hero-svg-wrap" id="heroIllustration"></div>
+
+      <div class="entry-stack">
+        <button type="button" class="btn btn-primary entry-btn" id="btnStartMale">
+          <span class="entry-left">
+            <span id="iconMaleMini"></span>
+            <span>
+              <span class="entry-title">【A 卷 · 男生入口】</span>
+              <span class="entry-sub">22 道冬夜直觉 · 生成你的神秘数字</span>
+            </span>
+          </span>
+          <span style="color:var(--gold);font-size:18px;">→</span>
+        </button>
+
+        <button type="button" class="btn btn-primary entry-btn" id="btnStartFemale">
+          <span class="entry-left">
+            <span id="iconFemaleMini"></span>
+            <span>
+              <span class="entry-title">【B 卷 · 女生入口】</span>
+              <span class="entry-sub">22 道冬夜直觉 · 生成你的神秘数字</span>
+            </span>
+          </span>
+          <span style="color:var(--gold);font-size:18px;">→</span>
+        </button>
+      </div>
+
+      <div class="matcher-divider">✦ 数字密码合拍器 ✦</div>
+
+      <div class="matcher-box" id="homeMatcherContainer"></div>
+    </section>
+
+    <!-- VIEW 2: QUIZ -->
+    <section id="viewQuiz" class="hidden">
+      <div class="quiz-topbar">
+        <button type="button" class="back-pill" id="btnQuizBackHome">← 返回首页</button>
+        <span class="progress-text" id="quizProgressText">01/22</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="quizProgressFill"></div>
+      </div>
+
+      <div class="envelope-card">
+        <div class="q-header">
+          <span id="quizRoleIcon"></span>
+          <span class="q-num-badge" id="quizRoleBadge">A 卷 · 男生</span>
+        </div>
+        <h2 class="q-title" id="quizQuestionText"></h2>
+        <div class="options-list" id="quizOptionsList"></div>
+        <div class="quiz-footer-actions">
+          <button type="button" class="btn btn-ghost" id="btnPrevQuestion" style="width:auto;padding:9px 14px;">← 上一题</button>
+          <span style="font-size:12px;color:var(--muted);">点击选项自动进入下一题</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: PERSONAL RESULT -->
+    <section id="viewResult" class="envelope-card hidden">
+      <div style="text-align:center;">
+        <span class="badge-tag" id="resultRoleTag">✦ 你的圣诞神秘数字已封印 ✦</span>
+        <div class="wax-seal-wrap">
+          <span class="seal-label">SECRET CODE</span>
+          <span class="seal-digit" id="resultDigitText">1</span>
+        </div>
+        <div class="mystery-hint-box">
+          快把你的数字发给对方，一起在合拍器解锁圣诞约会地点！
+        </div>
+      </div>
+
+      <div class="entry-stack">
+        <button type="button" class="btn btn-solid-gold" id="btnCopyMyCode">复制我的神秘数字</button>
+        <button type="button" class="btn btn-primary" id="btnGoToMatcher">去数字密码合拍器解锁地点 →</button>
+        <button type="button" class="btn btn-ghost" id="btnRetakeQuiz">再测一次 / 返回首页</button>
+      </div>
+    </section>
+
+    <!-- VIEW 4: MATCHER & REVEAL -->
+    <section id="viewMatcher" class="envelope-card hidden">
+      <div class="quiz-topbar" style="margin-bottom:8px;">
+        <button type="button" class="back-pill" id="btnMatcherBackHome">← 返回首页</button>
+        <span class="badge-tag">✦ 圣诞密语解码 ✦</span>
+      </div>
+
+      <div id="matcherSelectorArea"></div>
+
+      <div id="revealCardArea" class="hidden">
+        <div class="matcher-divider">✦ 专属约会地点已揭晓 ✦</div>
+        <div style="text-align:center;">
+          <span class="badge-tag" id="revealPairBadge">男 1 × 女 1</span>
+          <h2 class="reveal-place-name serif-title" id="revealPlaceTitle"></h2>
+        </div>
+
+        <div class="reveal-illustration" id="revealSvgBox"></div>
+
+        <div class="info-block">
+          <div class="info-block-title">✦ 氛围亮点</div>
+          <p id="revealVibeText"></p>
+        </div>
+
+        <div class="info-block">
+          <div class="info-block-title">✦ 必做小事</div>
+          <ul class="todo-list" id="revealTodoList"></ul>
+        </div>
+
+        <div class="entry-stack" style="margin-top:16px;">
+          <button type="button" class="btn btn-solid-gold" id="btnGeneratePoster">一键生成图片海报保存</button>
+          <button type="button" class="btn btn-ghost" id="btnResetMatch">换一组数字重新解锁</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Poster Modal -->
+  <div id="posterModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <span class="badge-tag">✦ 圣诞约会海报已生成 ✦</span>
+      <p style="font-size:12.5px;color:var(--muted);margin:8px 0 4px;">手机端可长按下方图片保存，或点击按钮直接下载</p>
+      <img id="posterPreviewImg" class="poster-preview-img" alt="圣诞约会地点海报" />
+      <div class="modal-actions">
+        <a id="btnDownloadPoster" class="btn btn-solid-gold" download="christmas-date-2026.png" href="#">保存海报图片</a>
+        <button type="button" class="btn btn-ghost" id="btnClosePosterModal">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // ==========================================
+    // 1. 题库数据（男版 22 题，女版 22 题）
+    // ==========================================
+    const MALE_QUESTIONS = [
+      {
+        q: "冬天推开一扇平时没注意过的木门，门后最先飘来什么声音？",
+        opts: [
+          "远处热闹的铃铛声和人群的笑声",
+          "低沉的黑胶唱片和冰块撞击玻璃杯的轻响",
+          "壁炉里木柴噼啪作响，外面却安静得像没人",
+          "风吹过高处玻璃幕墙的呜呜声",
+          "老式机器咔哒咔哒运转的清脆声",
+          "滚烫汤汁在砂锅里咕嘟冒泡的声音"
+        ]
+      },
+      {
+        q: "如果把你此刻对圣诞夜的期待装进一个透明玻璃瓶，里面飘着什么？",
+        opts: [
+          "亮晶晶的金色碎纸屑",
+          "几滴晕开的红酒渍",
+          "一团暖呼呼的白雾",
+          "几粒微小的蓝色荧光粉",
+          "一张卷起来的空白车票",
+          "一颗带着焦糖香的硬糖"
+        ]
+      },
+      {
+        q: "凌晨两点半雪停了，路灯下只剩一件遗落物，你觉得它会是什么？",
+        opts: [
+          "一顶还带着温度的红色针织帽",
+          "一枚刻着未知字母的银质打火机",
+          "一只毛茸茸的旧手套",
+          "一张写着经纬度的明信片",
+          "一把没有齿痕的铜钥匙",
+          "半盒没吃完的糖炒栗子"
+        ]
+      },
+      {
+        q: "在梦里你走进一条没有路牌的街道，哪一家店的霓虹灯会让你停下脚步？",
+        opts: [
+          "橱窗里挂满彩色灯串的 24 小时玩具店",
+          "门牌只有一颗月亮图案的地下清吧",
+          "窗户贴着磨砂玻璃、透出暖黄灯光的小房子",
+          "屋顶架着天文望远镜的顶楼咖啡馆",
+          "门口摆着几台老式胶片机和扭蛋机的杂货铺",
+          "冒着白色蒸汽、玻璃上全是水雾的深夜食堂"
+        ]
+      },
+      {
+        q: "如果一定要用一种颜色形容今年冬天你最想和她待在一起的状态，你选？",
+        opts: [
+          "闪烁的香槟金",
+          "沉醉的勃艮第红",
+          "柔软的燕麦奶白",
+          "深邃的午夜靛蓝",
+          "跳脱的复古翠绿",
+          "温暖的焦糖琥珀"
+        ]
+      },
+      {
+        q: "电梯突然停在了一个不存在的楼层，门开后你希望外面是？",
+        opts: [
+          "正在举办假面舞会的空中花园",
+          "只有两张皮质沙发和一整墙书的阅览室",
+          "铺着厚地毯、放着老电影的放映厅",
+          "一整面落地玻璃，脚下是整座城市的灯海",
+          "摆满奇怪颜料和未完成雕塑的工作室",
+          "飘着肉桂和烤面包香气的开放式厨房"
+        ]
+      },
+      {
+        q: "你和她同时伸手去拿货架上的最后一件东西，你希望那是什么？",
+        opts: [
+          "一支会冒出彩色烟花的仙女棒",
+          "一瓶年份刚好是你们相遇那年的酒",
+          "一条足够两个人一起裹住的羊绒毯",
+          "一台装好底片的一次性胶片相机",
+          "一盒需要两人合作才能打开的机关木盒",
+          "一罐冬天限定口味的曲奇饼干"
+        ]
+      },
+      {
+        q: "手机里突然收到一条发件人未知的短信：“今晚 9 点，老地方见”，你脑海里浮现的画面是？",
+        opts: [
+          "人潮涌动但一眼就能看见她的广场钟楼下",
+          "灯光昏暗的卡座角落，她正晃着杯子看你",
+          "家里客厅的地毯上，她刚洗完澡吹好头发",
+          "跨江大桥的人行道中段，江风很大",
+          "某条巷子深处需要按门铃才开的小店",
+          "街角热气腾腾的夜宵摊塑料凳上"
+        ]
+      },
+      {
+        q: "如果你们两个人的影子被冬夜的路灯拉得很长，你更喜欢哪种构图？",
+        opts: [
+          "并肩站在霓虹灯牌下，影子交叠在一起",
+          "面对面靠得很近，影子几乎融成一个",
+          "坐在长椅上，她靠着你肩膀的安静剪影",
+          "一前一后走在空旷的坡道上，影子拉到天边",
+          "两个人举着奇怪的道具做鬼脸的剪影",
+          "拎着刚买的热食和袋子，慢悠悠晃回家的影子"
+        ]
+      },
+      {
+        q: "以下哪句无声的台词，最贴近你心里藏着的圣诞愿望？",
+        opts: [
+          "“我想让全世界都看到我们在一起很开心”",
+          "“今晚的时间如果能走慢一点就好了”",
+          "“外面再冷，回到这里就安全了”",
+          "“我想带她去看平时看不到的风景”",
+          "“我想和她一起制造一点只有我们懂的秘密”",
+          "“吃饱穿暖，然后一直这样走下去”"
+        ]
+      },
+      {
+        q: "假如圣诞夜突然全城停电 10 分钟，你的第一反应是？",
+        opts: [
+          "打开手机手电筒，拉着她看周围人的反应",
+          "趁着黑暗悄悄握紧她的手，享受这 10 分钟的私密",
+          "把她拉进怀里裹紧外套，小声聊天等来电",
+          "抬头看平时被城市灯光掩盖的星空",
+          "立刻开始猜到底是哪条线路跳闸了，像冒险一样",
+          "赶紧点亮蜡烛，趁热把刚才买的东西吃完"
+        ]
+      },
+      {
+        q: "如果让你选一种气味作为今晚的“记忆锚点”，你选？",
+        opts: [
+          "甜腻的焦糖爆米花和圣诞糖果味",
+          "带着木质烟熏感的微醺酒精味",
+          "刚晒过太阳的干净被褥与棉花味",
+          "冬夜清冽干净的冷空气和雪松味",
+          "松节油、银饰抛光蜡或旧纸张的味道",
+          "牛油锅底、烤红薯和葱花的烟火气"
+        ]
+      },
+      {
+        q: "你在街上看到一位街头艺人在演奏，哪种乐器最能留住你的脚步？",
+        opts: [
+          "欢快明亮的小提琴合奏",
+          "慵懒暧昧的萨克斯风",
+          "温柔清澈的木吉他弹唱",
+          "空灵悠远的手碟或大提琴",
+          "节奏感极强的非洲鼓或街头电子琴",
+          "路边老爷爷随口吹的口琴"
+        ]
+      },
+      {
+        q: "如果你们今晚必须共同完成一件“无聊但可爱”的小事，你选？",
+        opts: [
+          "在人来人往的树下互拍一百张搞怪照片",
+          "盲品五种不同味道的饮品猜出名字",
+          "比赛谁能把同一块拼图拼得更快",
+          "数清楚今天从桥上经过的第 20 辆车是什么颜色",
+          "一起用泥巴或毛线做一个丑萌的小挂件",
+          "猜拳决定谁吃掉最后一块最香的肉"
+        ]
+      },
+      {
+        q: "别人送了你一盒没有标签的磁带，放进机器里，你希望听到？",
+        opts: [
+          "游乐园旋转木马的八音盒旋律",
+          "深夜电台主持人低沉温柔的独白",
+          "雨滴打在屋檐和玻璃窗上的白噪音",
+          "火车穿过隧道呼啸而过的风声",
+          "老式游戏机开机时的经典电子音效",
+          "菜市场和夜市里热闹模糊的人声鼎沸"
+        ]
+      },
+      {
+        q: "如果今晚有一张只能用一次的“魔法通行证”，它可以让你？",
+        opts: [
+          "包下整座亮着灯的广场 5 分钟",
+          "让某家永远排队的神秘餐厅为你留一盏灯",
+          "把外面的寒风和喧嚣彻底隔绝在门外",
+          "瞬间移动到这座城市海拔最高的地方",
+          "打开一扇平时不对普通游客开放的密室门",
+          "变出一桌你们俩怎么吃都吃不胖的宵夜"
+        ]
+      },
+      {
+        q: "当她突然转过头认真盯着你眼睛看时，你下意识想？",
+        opts: [
+          "伸手帮她理一下被风吹乱的帽子或头发",
+          "嘴角微扬，稍微凑近一点回应她的视线",
+          "把她整个人搂进怀里不说话",
+          "指着远处的某个灯光让她看，掩饰心跳",
+          "故意做个鬼脸逗她破功笑出来",
+          "顺手塞一口刚剥好的吃的到她嘴里"
+        ]
+      },
+      {
+        q: "你觉得两个人之间最高级的默契瞬间是？",
+        opts: [
+          "同时举起手机想拍同一个亮灯的画面",
+          "没说话但同时伸手去碰同一杯酒",
+          "刚觉得有点冷，对方刚好递过来一条毯子",
+          "站在同一片风景前，同时叹了口气说“好美”",
+          "玩游戏时不用沟通就知道对方下一步要干嘛",
+          "还没开口，对方已经夹走了你不爱吃的葱姜蒜"
+        ]
+      },
+      {
+        q: "如果把这次约会拍成一部短片，片尾字幕升起时配的画面是？",
+        opts: [
+          "满天彩灯下两个人的背影越走越远",
+          "桌上空了一半的酒杯和交握的十指",
+          "客厅关了灯，只剩电视屏幕在两个人脸上闪烁",
+          "车窗外飞速倒退的路灯和隧道光影",
+          "桌面上摆着两个刚刚做好的奇特手工作品",
+          "两双并排踩在雪地或地砖上的脚印"
+        ]
+      },
+      {
+        q: "临近零点时，你最不希望发生哪种状况？",
+        opts: [
+          "周围突然变得冷冷清清，一点节日气氛都没有",
+          "身边人声嘈杂得像菜市场，根本听不清她说话",
+          "全程奔波在路上吹冷风，脚底板都要冻僵了",
+          "一直被关在密闭的小房间里，感觉空气不流通",
+          "只是干巴巴坐着吃了一顿饭就各自回家",
+          "东西没吃饱，半夜饿得咕咕叫"
+        ]
+      },
+      {
+        q: "回到家脱下外套后，什么痕迹会让你觉得“今晚真好”？",
+        opts: [
+          "口袋里多了一张拍立得和几颗糖果纸",
+          "领口还残留着一点微醺的香气和她的发香",
+          "整个人暖融融的，一点疲惫感都没有",
+          "相册里多了一张怎么看都觉得绝美的夜景照",
+          "手指上或包上多了一个刚做好的小玩意",
+          "浑身带着热乎乎的烟火气，满足感爆棚"
+        ]
+      },
+      {
+        q: "（终局密码）最后凭直觉选一个最吸引你的数字代号：",
+        opts: [
+          "1（炽光）",
+          "2（微醺）",
+          "3（茧房）",
+          "4（天际）",
+          "5（奇遇）",
+          "6（烟火）"
+        ]
+      }
+    ];
+
+    const FEMALE_QUESTIONS = [
+      {
+        q: "冬夜里你经过一条陌生的街道，哪扇窗户透出的光最让你想敲门进去？",
+        opts: [
+          "挂满彩色小灯泡、里面传来欢呼声的玻璃橱窗",
+          "遮着半透明纱帘、只有几支蜡烛摇曳的暗窗",
+          "窗台上趴着一只打盹的橘猫、暖气很足的窗户",
+          "位于高楼顶层、可以俯瞰整条河流的落地窗",
+          "贴满奇特贴纸和手绘海报的工作室窗户",
+          "飘出烤红薯和热汤面香气的木格子窗"
+        ]
+      },
+      {
+        q: "如果你手里有一台只能拍 3 张照片的旧相机，第一张你会按向？",
+        opts: [
+          "城市里最盛大、最耀眼的那棵树或亮灯建筑",
+          "昏暗光线里他低头为你倒东西的侧脸",
+          "两只套着厚袜子、并排搭在毛毯上的脚",
+          "远处空旷街道尽头的路灯与微弱星光",
+          "你们刚刚共同完成的一件奇奇怪怪的小物件",
+          "冒着热气的食物和桌对面他笑眯眯的脸"
+        ]
+      },
+      {
+        q: "早上醒来发现窗外变成了另一个季节的魔法世界，你希望地上铺着？",
+        opts: [
+          "踩上去会闪闪发光的金色星沙",
+          "散发着淡淡葡萄和玫瑰香气的落花",
+          "厚实柔软、像棉花糖一样踩不湿的云朵",
+          "像镜子一样能倒映出整片天空的浅水",
+          "藏着各种小贝壳和玻璃弹珠的彩色石子",
+          "暖融融的落叶，旁边刚好有卖热栗子的小车"
+        ]
+      },
+      {
+        q: "如果今天你的衣柜里只有六种材质的衣服可以选，你最想摸哪一件？",
+        opts: [
+          "带一点亮丝或蝴蝶结的红白色毛衣",
+          "垂坠感极佳、带有淡淡香水味的丝绒连衣裙",
+          "像小羊羔一样软绵绵、超大码的加厚卫衣",
+          "剪裁利落、能挡住一切寒风的长款羊绒大衣",
+          "口袋特别多、可以随便蹲下玩闹的复古工装",
+          "宽松自在、吃完大餐也完全不勒肚子的针织衫"
+        ]
+      },
+      {
+        q: "有人递给你一杯没有名字的特调热饮，喝下去第一口你希望是什么味道？",
+        opts: [
+          "甜滋滋的草莓热奶盖配一点跳跳糖",
+          "肉桂、橙皮和微苦酒香交织的成年人味道",
+          "浓郁丝滑、加了双倍棉花糖的醇厚热可可",
+          "清爽解腻、带着一点点薄荷或青柠尾调的热茶",
+          "意想不到的咸芝士配焦糖，奇特但上瘾",
+          "暖胃的黑糖姜枣茶或醇香老红茶"
+        ]
+      },
+      {
+        q: "约会前收到他发来的一条消息：“我准备了一样东西”，你潜意识猜是？",
+        opts: [
+          "一件能让你今晚成为全场最亮眼女孩的饰品或道具",
+          "一句平时绝对说不出口的情话或神秘邀请函",
+          "一份早就帮你挑好的贴心居家好物",
+          "一张通往某个秘密制高点的双人门票",
+          "一个需要你动脑筋猜谜才能拆开的机关盒",
+          "一大袋你念叨了很久的绝版零食或小吃"
+        ]
+      },
+      {
+        q: "如果今晚必须删掉手机里除了微信以外的所有 App，只能留一个，你留？",
+        opts: [
+          "相机/修图软件（不能错过任何出片瞬间）",
+          "音乐软件（需要随时有对味的 BGM）",
+          "视频软件（必须找点下饭剧或老电影看）",
+          "地图/导航软件（要去看看没走过的路）",
+          "小红书/攻略软件（要打卡好玩的小店）",
+          "外卖/美食点评软件（绝对不能亏待胃）"
+        ]
+      },
+      {
+        q: "在一群陌生人中间，你们两个必须用一种方式确认彼此的存在，你选？",
+        opts: [
+          "他大声喊你名字，拉着你穿过人群",
+          "隔着人群对视一眼，同时嘴角上扬",
+          "悄悄把冰凉的手塞进他大衣口袋里攥住",
+          "站在高一点的台阶上，只看得到彼此的背影",
+          "互相做一个只有你们俩懂的暗号手势",
+          "他手里举着两串烤串穿过人海朝你走来"
+        ]
+      },
+      {
+        q: "圣诞节如果不小心把新买的手套弄丢了一只，你会？",
+        opts: [
+          "立刻去旁边闪闪发光的饰品摊买一副更可爱的",
+          "没关系，正好借口让他牵着那只没有手套的手",
+          "嫌外面冷，干脆提议提前钻进温暖的室内不走了",
+          "把那只手插进他口袋里，继续沿着江边走完",
+          "突发奇想把剩下那只手套套在矿泉水瓶上拍搞笑照",
+          "顺路买一杯滚烫的热奶茶捧在手心当暖手宝"
+        ]
+      },
+      {
+        q: "以下哪种“电影结尾”最容易让你眼眶微热？",
+        opts: [
+          "烟花在城市上空炸开，主角在人群里拥吻",
+          "两人坐在小酒馆角落，镜头拉远只剩暖黄灯光",
+          "外面大雪纷飞，屋里两个人盖着一条被子睡着了",
+          "黎明前两人站在山顶或海边，风吹起大衣衣角",
+          "经历了荒诞好玩的一夜，两人在街头哈哈大笑",
+          "多年以后，两人依然坐在同一张小桌前吃面"
+        ]
+      },
+      {
+        q: "如果把你的灵魂比作一种冬夜里的光，你觉得它是？",
+        opts: [
+          "广场中央流光溢彩的圣诞树彩灯",
+          "餐桌上微微晃动的红酒烛光",
+          "床头柜上调到最暗档位的暖黄小夜灯",
+          "远方灯塔扫过海面的银色光柱",
+          "暗房里突然亮起的显影红灯",
+          "深夜大排档头顶晃晃悠悠的白炽灯"
+        ]
+      },
+      {
+        q: "假如这天你们之间忽然陷入长达 3 分钟的沉默，你希望是因为？",
+        opts: [
+          "都在忙着仰头看太壮观的亮灯或飘雪",
+          "眼神交汇太浓烈，谁也不想先打破暧昧",
+          "各自瘫在沙发上刷手机，脚丫却勾在一起",
+          "并肩吹风看着远处的万家灯火，心里很平静",
+          "都在屏住呼吸专注地拼/画手里的同一件东西",
+          "嘴里都塞满了刚出锅的好吃东西，顾不上说话"
+        ]
+      },
+      {
+        q: "你在街角看到一个占卜摊，摊主只问你“想要什么礼物”，你下意识回答？",
+        opts: [
+          "一场盛大且永不落幕的节日庆典",
+          "一段像老电影一样醇厚动人的回忆",
+          "一个永远温暖、不用伪装的小小避风港",
+          "一双能看遍世界角落和星空的眼睛",
+          "一颗永远保持好奇心和好玩灵魂的心脏",
+          "一份踏踏实实、每天都很香甜的日常"
+        ]
+      },
+      {
+        q: "如果你们今晚迷路了，走到了一条地图上没有的岔路口，你会建议往哪走？",
+        opts: [
+          "往音乐声和亮光最盛的那一边走",
+          "往看起来最有格调、门面最小的巷子里拐",
+          "懒得走了，就在路口打车直接回家吧",
+          "往地势更高、看起来能看到全景的坡上爬",
+          "扔硬币决定，正面左转反面右转",
+          "顺着飘来烤肉或甜品香味的方向走"
+        ]
+      },
+      {
+        q: "他今天做了一件有点笨拙但很认真的事，哪个瞬间最戳你？",
+        opts: [
+          "为了帮你拍好看照片，在冷风里跪着找了半天角度",
+          "紧张到同手同脚，但还是认真为你拉开椅子点好酒",
+          "提前偷偷把家里暖气开足，准备好你爱穿的毛绒拖鞋",
+          "一路把你护在马路内侧，自己半边肩膀都淋了雪",
+          "陪你玩幼稚的小游戏，比你自己还要认真投入",
+          "把肉里最嫩的一块或者最后一口好吃的夹给你"
+        ]
+      },
+      {
+        q: "如果今晚有一瓶“记忆消除水”，你最想擦掉哪种不愉快？",
+        opts: [
+          "人挤人导致妆容花掉、照片没拍好的烦躁",
+          "环境太吵太亮，导致原本浪漫气氛全无的尴尬",
+          "穿着高跟鞋走了两万步，冷得直哆嗦的疲惫",
+          "一直待在室内闷得慌、想出去透气的憋屈",
+          "全程除了看手机和吃饭，没有任何交流的无聊",
+          "花了很多钱却吃了一顿又贵又难吃的网红菜"
+        ]
+      },
+      {
+        q: "假如允许你在今晚打破一条自己平时的原则，你最想打破哪条？",
+        opts: [
+          "平时社恐不爱拍照，今晚拍它个一百张！",
+          "平时滴酒不沾，今晚微醺一次也没关系",
+          "平时讲究精致，今晚素颜穿睡衣出门也行",
+          "平时怕冷怕黑，今晚陪他去高处吹一次夜风",
+          "平时循规蹈矩，今晚去试一个从没玩过的疯狂项目",
+          "平时克制减肥，今晚碳水炸弹随便吃！"
+        ]
+      },
+      {
+        q: "你觉得一个人真正喜欢你时，空气里会有什么变化？",
+        opts: [
+          "周围哪怕人再多，他眼里也只装得下我",
+          "靠近的时候，心跳和呼吸频率会莫名其妙同频",
+          "待在一起时连发呆都觉得空气是甜的、软的",
+          "只要他在身边，去多远多黑的地方都不害怕",
+          "每次见面都能像开盲盒一样解锁新的快乐",
+          "连最普通的路边摊都能吃出满汉全席的幸福感"
+        ]
+      },
+      {
+        q: "如果要选一个动物作为今晚你们俩的吉祥物，你选？",
+        opts: [
+          "戴着红色蝴蝶结的白色萨摩耶",
+          "眼神慵懒、在月光下散步的黑猫",
+          "冬天窝在暖窝里互相取暖的小仓鼠",
+          "站在高处看风景的猫头鹰",
+          "充满好奇心、到处乱窜的小浣熊",
+          "正在啃胡萝卜和苹果的快乐卡皮巴拉"
+        ]
+      },
+      {
+        q: "临近分别（或准备入睡）的最后十分钟，你最喜欢的状态是？",
+        opts: [
+          "意犹未尽地翻看今天刚拍的合照",
+          "靠在彼此肩膀上，微醺着说些漫无边际的话",
+          "钻进同一个被窝里，把冰凉的脚贴到他腿上",
+          "站在窗边/阳台，再看一眼夜色里的彼此",
+          "互相复盘今天玩的最搞笑的一个画面",
+          "揉着吃撑的肚子，商量明天早上吃什么"
+        ]
+      },
+      {
+        q: "如果十年后再回想起 2026 年的这个圣诞节，你希望最先跳出来的画面是？",
+        opts: [
+          "漫天灯光下，你笑得像个发光的小公主",
+          "昏暗摇曳的灯光里，他看你的温柔眼神",
+          "暖气很足的小屋里，你们笑闹着缩成一团",
+          "高空或江边，风把你们的围巾缠在了一起",
+          "你们一起做出了一件至今还摆在桌上的小东西",
+          "一张冒着热气、满是食物与笑脸的桌前合影"
+        ]
+      },
+      {
+        q: "（终局密码）最后凭直觉选一个最吸引你的数字代号：",
+        opts: [
+          "1（星芒）",
+          "2（琥珀）",
+          "3（云朵）",
+          "4（潮汐）",
+          "5（万花筒）",
+          "6（人间）"
+        ]
+      }
+    ];
+
+    // ==========================================
+    // 2. 6×6 圣诞约会地点神秘矩阵
+    //    scene: 'lights' | 'bistro' | 'cozy' | 'sky' | 'play' | 'food'
+    // ==========================================
+    const MATRIX = {
+      "1-1": {
+        place: "巨型圣诞树主题乐园 / 广场亮灯夜游",
+        scene: "lights",
+        vibe: "万千彩灯在冬夜同时点亮，仪式感与节日欢呼声扑面而来，每一步都像走进圣诞童话电影的开场。",
+        todos: ["在巨型圣诞树正下方拍一张仰拍合照", "戴上同款圣诞发箍或红围巾逛亮灯区", "等到整点人工飘雪或亮灯瞬间一起许愿"]
+      },
+      "1-2": {
+        place: "热红酒圣诞市集 + 露台小酒馆",
+        scene: "lights",
+        vibe: "先在挂满灯串的木屋市集里沾满肉桂与橙香，再躲进微醺的露台小酒馆，喧嚣与暧昧刚刚好。",
+        todos: ["合买一杯热红酒边走边暖手", "在市集挑一件只属于今晚的小饰品", "去露台小酒馆靠窗坐着碰杯聊近况"]
+      },
+      "1-3": {
+        place: "圣诞快闪书店 + 暖气甜品屋",
+        scene: "cozy",
+        vibe: "外面是闪亮的冬夜橱窗，里面是安静温暖的书香与奶油香，既有节日氛围又不用一直吹冷风。",
+        todos: ["各自给对方挑一本盲选小书或贺卡", "在甜品屋点一份草莓圣诞限定甜品分着吃", "把写好的小卡片偷偷塞进对方外套口袋"]
+      },
+      "1-4": {
+        place: "亮灯老街区 Citywalk + 仙女棒",
+        scene: "lights",
+        vibe: "沿着挂满暖黄灯饰的老街慢慢压马路，没有固定目的地，只在空旷街角点燃两支仙女棒。",
+        todos: ["走一条平时很少夜游的亮灯老街", "买一束仙女棒在安全空地一起倒数点燃", "用手机抓拍仙女棒火光映在脸上的瞬间"]
+      },
+      "1-5": {
+        place: "圣诞游园会 + 电玩抓娃娃大赛",
+        scene: "play",
+        vibe: "像两个逃课出来过节的小朋友，在游戏摊位和闪亮灯牌之间比赛谁的运气更好。",
+        todos: ["约定每人十个币挑战抓娃娃", "在游园会摊位赢一个小战利品送给对方", "在彩色灯墙前拍一张搞怪四宫格"]
+      },
+      "1-6": {
+        place: "市集烤肠栗子扫街 + 路边关东煮",
+        scene: "food",
+        vibe: "圣诞彩灯照着手里冒热气的糖炒栗子和烤肠，胃里暖烘烘的，是最踏实可爱的冬夜浪漫。",
+        todos: ["一路收集烤肠、糖炒栗子和热奶茶", "站在路边关东煮摊前分吃萝卜与鱼饼", "比赛谁剥的栗子最完整先喂给对方"]
+      },
+      "2-1": {
+        place: "复古爵士乐餐吧（Live 演出）",
+        scene: "bistro",
+        vibe: "萨克斯风与低音贝斯在昏暗灯光里流淌，既有盛大节日的精致感，又保留了只属于两人的优雅余韵。",
+        todos: ["提前选好靠近舞台又不吵的角落座位", "随着现场爵士旋律轻轻碰杯", "散场时在门口霓虹灯下拍一张电影感合照"]
+      },
+      "2-2": {
+        place: "隐秘烛光 Bistro + 清吧二场",
+        scene: "bistro",
+        vibe: "摇曳的烛光、低沉的黑胶唱片和微醺的酒精，时间仿佛被刻意调慢，连对视都变得浓烈。",
+        todos: ["点两杯主理人特调圣诞风味酒", "借着烛光认真看着对方说一句平时不好意思说的话", "转场去附近安静清吧听完一首完整老歌"]
+      },
+      "2-3": {
+        place: "私房小馆 + 买瓶红酒微醺回家",
+        scene: "bistro",
+        vibe: "先在安静不吵的私房小馆吃一顿好菜，再带一瓶红酒回到温暖私密的家里，安全感与浪漫全都有。",
+        todos: ["在私房小馆点两道平时舍不得点的招牌菜", "一起挑一瓶颜值最高的起泡酒或红酒", "回家换上睡衣窝在沙发上慢慢喝完"]
+      },
+      "2-4": {
+        place: "高空观景酒廊 + 夜间微醺散步",
+        scene: "sky",
+        vibe: "脚下是流动的城市灯海，手里是带冰块的微醺酒杯，散步时的晚风刚好吹散微热的心跳。",
+        todos: ["在落地窗边选一个能看到整条城市天际线的位置", "微醺后沿着江边或林荫道散步吹风", "在夜色里十指相扣走完最后一段路"]
+      },
+      "2-5": {
+        place: "鸡尾酒 DIY 调酒体验课",
+        scene: "play",
+        vibe: "把微醺变成一场有趣的双人实验，摇晃雪克杯的清脆声响里，藏着只有你们知道的配方。",
+        todos: ["各自为对方调制一杯专属命名的圣诞特调", "盲品猜对方在酒里加了什么秘密风味", "把配方小卡片带回家留作纪念"]
+      },
+      "2-6": {
+        place: "深夜居酒屋 / 烧鸟清酒馆",
+        scene: "food",
+        vibe: "暖黄纸灯笼下炭火滋滋作响，温一壶热清酒配刚烤好的鸡皮和京葱鸡腿肉，治愈一整年的疲惫。",
+        todos: ["点一壶温热清酒配一轮炭火烧鸟", "把刚烤好最香的那一串先让给对方", "在热气腾腾的吧台边聊今年最开心的一件小事"]
+      },
+      "3-1": {
+        place: "提前布满小彩灯的圣诞主题民宿",
+        scene: "cozy",
+        vibe: "不用在外面人挤人吹冷风，推开门就是一整屋只为你们亮起的圣诞彩灯与柔软沙发。",
+        todos: ["在房间亮灯的圣诞树旁拍一组居家大片", "打开提前准备好的圣诞歌单当背景音", "窝在软绵绵的毯子里拆开彼此的圣诞小礼物"]
+      },
+      "3-2": {
+        place: "家里点香薰看老电影 + 自煮热红酒",
+        scene: "cozy",
+        vibe: "木质香薰与锅里沸腾的肉桂红酒香气交织，客厅只留一盏小夜灯，比任何餐厅都更私密温柔。",
+        todos: ["一起把橙子切片、加肉桂和丁香煮一锅热红酒", "关掉大灯窝在沙发重温一部经典浪漫老电影", "靠在一起小声聊到电影片尾字幕升起"]
+      },
+      "3-3": {
+        place: "居家寿喜锅 + 圣诞电影马拉松",
+        scene: "cozy",
+        vibe: "外面再冷都与你们无关，锅里咕嘟冒泡的寿喜锅和两条盖在一起的厚毛毯，是最极致的冬日茧房。",
+        todos: ["准备肥牛、娃娃菜和香菇煮一锅甜咸寿喜锅", "套上厚袜子一起蜷在沙发看两部圣诞电影", "中场休息时互相喂一颗冰冰凉的草莓"]
+      },
+      "3-4": {
+        place: "阳台露营风小火锅 + 看冬夜星空",
+        scene: "sky",
+        vibe: "既有室内的安心暖意，又能抬头看见冬夜清冽的星空与远方灯火，像在城市里搭起一座秘密基地。",
+        todos: ["在阳台铺上露营垫、挂一串暖黄小灯", "边吃热腾腾的小火锅边裹紧同一条大披肩", "关掉手机屏幕安静抬头数一数今晚能看到的星星"]
+      },
+      "3-5": {
+        place: "家里一起拼圣诞乐高 / 双人 Switch",
+        scene: "play",
+        vibe: "把客厅变成双人游乐场，一边合作拼出圣诞小屋一边玩双人游戏笑闹，时间一眨眼就溜走了。",
+        todos: ["合作完成一个圣诞主题小积木或拼图", "打两局双人合作 Switch 游戏决出胜负", "把拼好的小作品摆在床头当 2026 圣诞纪念"]
+      },
+      "3-6": {
+        place: "点一桌炸鸡披萨窝沙发追剧",
+        scene: "food",
+        vibe: "彻底抛开精致包袱，素颜穿最舒服的卫衣，满桌碳水与快乐水就是今晚最顶级的幸福。",
+        todos: ["豪气点齐双拼披萨、热辣炸鸡和冰阔落", "两个人盘腿窝在沙发里边吃边吐槽下饭剧", "把最后一块脆鸡皮猜拳分出胜负"]
+      },
+      "4-1": {
+        place: "城市摩天轮 / 最高地标观景台",
+        scene: "sky",
+        vibe: "升到城市最高处看整座城的圣诞彩灯在脚下铺开，视野与仪式感同时拉满到顶点。",
+        todos: ["在摩天轮升到最高点的 30 秒里牵手对视", "把城市夜景和彼此的侧脸收进同一张照片", "下楼后在附近买两杯热饮暖手"]
+      },
+      "4-2": {
+        place: "高空旋转餐厅 / 落地窗江景西餐",
+        scene: "sky",
+        vibe: "窗外是流动的江景与霓虹，窗内是精致的餐具与微醺灯光，像一场专属两人的电影晚宴。",
+        todos: ["提前预约靠窗位置看整点城市灯光秀", "认真为今晚的装扮互相夸奖三句", "餐后在景观廊桥吹一会儿夜风醒酒"]
+      },
+      "4-3": {
+        place: "温泉私汤酒店（看夜景泡热汤）",
+        scene: "cozy",
+        vibe: "冬夜里最顶级的反差浪漫：头顶是清冷夜色与星光，身子却泡在暖融融的私汤热气里彻底放松。",
+        todos: ["在冒着白雾的私汤池边喝一杯冰镇小饮料", "关掉房间主灯看着窗外夜景聊漫无边际的话", "泡完汤一起裹着浴袍吃一顿夜宵小点"]
+      },
+      "4-4": {
+        place: "滨江 / 海边跨夜漫步 + 仙女棒烟花",
+        scene: "sky",
+        vibe: "旷野与江风把城市的喧嚣吹得很远，两个人裹紧大衣并肩走着，看远方灯塔和手里的微光。",
+        todos: ["把冻冰的手直接插进对方的大衣口袋里", "在空旷水边点燃两支仙女棒迎接零点", "录一段只拍背影和风声的冬夜小视频"]
+      },
+      "4-5": {
+        place: "夜间双层观光巴士 / 跨江夜游船",
+        scene: "sky",
+        vibe: "不用暴走也能看遍整座城市的冬夜风景，像开启一场移动的城市探险盲盒。",
+        todos: ["抢占双层巴士二楼第一排或游船甲板视野位", "每经过一座亮灯桥梁就一起拍一张剪影", "比赛谁先在沿途风景里发现最多棵圣诞树"]
+      },
+      "4-6": {
+        place: "山顶看城市夜景 + 后备箱热饮",
+        scene: "sky",
+        vibe: "远离人潮的山顶晚风、脚下万家灯火，加上后备箱里提前备好的热奶茶与小零食，自由又松弛。",
+        todos: ["在山顶找一处避风又能俯瞰夜景的角落", "打开后备箱挂上小灯串泡两杯热可可", "在车里放着喜欢的老歌吃热乎小食到深夜"]
+      },
+      "5-1": {
+        place: "沉浸式圣诞光影艺术展",
+        scene: "play",
+        vibe: "走进流光溢彩的奇幻光影空间，每一间展厅都像不同的平行宇宙，好玩又极其出片。",
+        todos: ["在光影变换的镜面空间里互拍剪影大片", "挑一间最喜欢的展厅安静坐着发呆五分钟", "在出口文创区互送一张喜欢的艺术明信片"]
+      },
+      "5-2": {
+        place: "银饰 / 香薰蜡烛 DIY 手作工坊",
+        scene: "play",
+        vibe: "空气里有松节油或精油的独特香气，两个人在小工作台前敲敲打打，把今晚变成一件摸得着的纪念品。",
+        todos: ["亲手为对方打磨一枚戒指或调一款圣诞香薰蜡烛", "在作品内侧刻上彼此名字缩写与 2026.12.25", "交换彼此做好的成品并当场戴上或点亮"]
+      },
+      "5-3": {
+        place: "猫咖狗咖吸宠 + 圣诞蛋糕烘焙",
+        scene: "play",
+        vibe: "毛茸茸的小动物和刚出炉的奶油蛋糕香气双重暴击，软绵绵的治愈感让人瞬间融化。",
+        todos: ["一起被店里的猫咪或小狗团团围住拍照", "合力裱花做一个丑萌可爱的圣诞小蛋糕", "把做好的蛋糕带回家当今晚的零点甜品"]
+      },
+      "5-4": {
+        place: "室内真冰滑冰场 + 热奶茶",
+        scene: "play",
+        vibe: "冰面上清冽的冷风、牵手滑行时笨拙又心跳加速的瞬间，滑完立刻捧上一杯滚烫热奶茶。",
+        todos: ["牵着手在冰面上慢悠悠滑完至少三圈", "如果谁差点滑倒就趁机紧紧抱住对方", "出冰场后一人一杯热奶茶暖手回血"]
+      },
+      "5-5": {
+        place: "实景密室逃脱 / 双人剧本杀",
+        scene: "play",
+        vibe: "最高级的默契考验！在未知的机关与谜题里并肩闯关，肾上腺素飙升的快乐比单纯吃饭难忘一百倍。",
+        todos: ["选一个氛围感拉满的奇幻或微恐主题并肩通关", "在关键时刻护住对方或一起解开最后一道机关", "通关后去附近找家小店复盘刚才最搞笑的瞬间"]
+      },
+      "5-6": {
+        place: "大型商场电玩城 + 抓娃娃满载而归",
+        scene: "play",
+        vibe: "霓虹灯牌、投篮机和清脆的游戏机音效，玩累了直接去楼下吃一顿热气腾腾的大餐，快乐简单又纯粹。",
+        todos: ["合作打一局赛车或射击游戏看谁得分更高", "合力抓到至少两只可爱的圣诞限定公仔", "抱着战利品在商场大圣诞树前合个影"]
+      },
+      "6-1": {
+        place: "网红圣诞装饰打卡餐厅大吃一顿",
+        scene: "food",
+        vibe: "既有满分圣诞布景让相机停不下来，又能踏踏实实吃一顿丰盛大餐，视觉和胃袋同时大满足。",
+        todos: ["趁上菜前在门口和餐桌圣诞布景拍好美照", "点齐圣诞限定套餐和招牌硬菜不留遗憾", "举着圣诞主题甜品和热饮干杯合影"]
+      },
+      "6-2": {
+        place: "有格调的铜锅涮肉 / 法式铁板烧",
+        scene: "food",
+        vibe: "既有精致的餐桌仪式感，又有炭火或铁板滋滋冒热气的烟火魅力，吃得体面又无比满足。",
+        todos: ["选靠窗或铁板台前位置看食物现做过程", "把最嫩的一块牛排或第一筷手切羊肉夹给对方", "配一杯热茶或小酒慢慢吃到心满意足"]
+      },
+      "6-3": {
+        place: "买菜回家一起做一顿热气腾腾的火锅",
+        scene: "food",
+        vibe: "先一起逛超市精挑细选食材，再回到暖呼呼的家里洗菜切肉，平凡烟火气里藏着最深的依恋。",
+        todos: ["在超市各自秘密放进两样自己最想吃的火锅配菜", "一起调一碗对方最爱的秘密蘸料", "在满屋火锅白雾里碰杯说一声圣诞快乐"]
+      },
+      "6-4": {
+        place: "江边吹风散步 + 深夜暖胃砂锅粥",
+        scene: "food",
+        vibe: "先在清冽的江风里走一段路醒醒脑，再钻进玻璃满是水雾的深夜小店，喝一碗滚烫鲜美的砂锅粥。",
+        todos: ["沿着江边吹风散步聊完今年的心愿", "点一锅虾蟹或干贝砂锅粥配几碟小菜", "在热气腾腾的桌前把身子从头暖到脚"]
+      },
+      "6-5": {
+        place: "自己动手烤肉 / 韩式 DIY 美食",
+        scene: "food",
+        vibe: "烤盘上五花肉滋滋冒油，两个人分工翻面、剪肉、包生菜，像一场热闹又香喷喷的小小合作。",
+        todos: ["一个人负责当专业烤肉主厨，另一个负责喂食", "用生菜包好加蒜片和泡菜的超大一口塞给对方", "最后再点一份海鲜饼或芝士玉米收尾"]
+      },
+      "6-6": {
+        place: "深夜大排档 / 烟火气夜市从头吃到尾",
+        scene: "food",
+        vibe: "白炽灯下沸腾的市井烟火气，不用端着也不用克制，从街头炭烤生蚝一路吃到街尾糖水摊！",
+        todos: ["点满一桌烤串、炒粉、花甲和热糖水", "穿着宽松衣服彻底放开胃口吃到扶墙出", "在路灯下拎着打包的宵夜晃晃悠悠走回家"]
+      }
+    };
+
+    // ==========================================
+    // 3. 简约线条风 Q 版冬日小人 & 场景 SVG 生成器
+    // ==========================================
+    function svgHeroCouple() {
+      return `
+      <svg viewBox="0 0 280 155" width="260" height="144" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="36" cy="28" r="2" fill="#FDE68A" opacity="0.8"/>
+        <circle cx="242" cy="24" r="2.2" fill="#FDE68A" opacity="0.8"/>
+        <circle cx="140" cy="18" r="1.8" fill="#D4AF37"/>
+        <path d="M225 44 L228 50 L234 53 L228 56 L225 62 L222 56 L216 53 L222 50 Z" fill="#FDE68A" opacity="0.7"/>
+        <rect x="34" y="34" width="212" height="106" rx="12" fill="#133129" stroke="#D4AF37" stroke-width="1.6"/>
+        <path d="M36 38 L140 94 L244 38" stroke="#D4AF37" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.65"/>
+        <circle cx="140" cy="94" r="11" fill="#9F2B2B" stroke="#FDE68A" stroke-width="1.2"/>
+        <path d="M140 88 L141.6 92.2 L146 92.5 L142.5 95.3 L143.6 99.6 L140 97.2 L136.4 99.6 L137.5 95.3 L134 92.5 L138.4 92.2 Z" fill="#FDE68A"/>
+        <g transform="translate(64, 42)">
+          <path d="M12 22 C12 9, 36 9, 36 22 Z" fill="#1D4B3E" stroke="#FDE68A" stroke-width="1.6"/>
+          <circle cx="24" cy="9" r="3.5" fill="#FDE68A"/>
+          <circle cx="24" cy="30" r="13" fill="#F8F3E6" stroke="#FDE68A" stroke-width="1.6"/>
+          <circle cx="20" cy="30" r="1.4" fill="#0F2922"/>
+          <circle cx="28" cy="30" r="1.4" fill="#0F2922"/>
+          <path d="M22 34 Q24 36 26 34" stroke="#0F2922" stroke-width="1.2" stroke-linecap="round"/>
+          <circle cx="17" cy="32.5" r="2" fill="#F4A29E" opacity="0.65"/>
+          <circle cx="31" cy="32.5" r="2" fill="#F4A29E" opacity="0.65"/>
+          <rect x="14" y="42" width="20" height="6" rx="3" fill="#9F2B2B" stroke="#FDE68A" stroke-width="1.3"/>
+          <path d="M27 47 L31 58 L25 58 L23 47" fill="#9F2B2B" stroke="#FDE68A" stroke-width="1.2"/>
+          <path d="M13 48 L35 48 L38 72 L10 72 Z" fill="#183D33" stroke="#FDE68A" stroke-width="1.5" stroke-linejoin="round"/>
+          <rect x="35" y="54" width="8" height="9" rx="2" fill="#FDE68A"/>
+          <path d="M37 49 Q39 46 37 43" stroke="#FDE68A" stroke-width="1.1" stroke-linecap="round"/>
+        </g>
+        <g transform="translate(168, 42)">
+          <path d="M10 28 C10 12, 38 12, 38 28" stroke="#D4AF37" stroke-width="1.8"/>
+          <circle cx="10" cy="30" r="4.5" fill="#FDE68A"/>
+          <circle cx="38" cy="30" r="4.5" fill="#FDE68A"/>
+          <circle cx="24" cy="30" r="13" fill="#F8F3E6" stroke="#FDE68A" stroke-width="1.6"/>
+          <path d="M12 27 Q24 19 36 27" stroke="#0F2922" stroke-width="1.3" fill="none"/>
+          <circle cx="20" cy="30" r="1.4" fill="#0F2922"/>
+          <circle cx="28" cy="30" r="1.4" fill="#0F2922"/>
+          <path d="M22 34 Q24 36 26 34" stroke="#0F2922" stroke-width="1.2" stroke-linecap="round"/>
+          <circle cx="16.5" cy="32.5" r="2" fill="#F4A29E" opacity="0.7"/>
+          <circle cx="31.5" cy="32.5" r="2" fill="#F4A29E" opacity="0.7"/>
+          <rect x="14" y="42" width="20" height="6" rx="3" fill="#D4AF37" stroke="#FDE68A" stroke-width="1.2"/>
+          <path d="M12 48 L36 48 L40 72 L8 72 Z" fill="#9F2B2B" stroke="#FDE68A" stroke-width="1.5" stroke-linejoin="round"/>
+          <line x1="6" y1="56" x2="-4" y2="44" stroke="#FDE68A" stroke-width="1.4"/>
+          <circle cx="-5" cy="43" r="3" fill="#FDE68A"/>
+        </g>
+      </svg>`;
+    }
+
+    function svgRoleMini(role) {
+      if (role === "male") {
+        return `
+        <svg viewBox="0 0 36 36" width="32" height="32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="18" cy="18" r="16.5" fill="#133129" stroke="#D4AF37" stroke-width="1.4"/>
+          <path d="M10 15 C10 7, 26 7, 26 15 Z" fill="#1D4B3E" stroke="#FDE68A" stroke-width="1.3"/>
+          <circle cx="18" cy="7" r="2.2" fill="#FDE68A"/>
+          <circle cx="18" cy="20" r="8" fill="#F8F3E6" stroke="#FDE68A" stroke-width="1.3"/>
+          <circle cx="15.5" cy="20" r="1" fill="#0F2922"/>
+          <circle cx="20.5" cy="20" r="1" fill="#0F2922"/>
+          <path d="M16.5 23 Q18 24.5 19.5 23" stroke="#0F2922" stroke-width="1" stroke-linecap="round"/>
+          <rect x="12" y="27" width="12" height="3.5" rx="1.7" fill="#9F2B2B"/>
+        </svg>`;
+      }
+      return `
+      <svg viewBox="0 0 36 36" width="32" height="32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="18" cy="18" r="16.5" fill="#133129" stroke="#D4AF37" stroke-width="1.4"/>
+        <path d="M9 19 C9 9, 27 9, 27 19" stroke="#D4AF37" stroke-width="1.4"/>
+        <circle cx="9" cy="20" r="3" fill="#FDE68A"/>
+        <circle cx="27" cy="20" r="3" fill="#FDE68A"/>
+        <circle cx="18" cy="20" r="8" fill="#F8F3E6" stroke="#FDE68A" stroke-width="1.3"/>
+        <circle cx="15.5" cy="20" r="1" fill="#0F2922"/>
+        <circle cx="20.5" cy="20" r="1" fill="#0F2922"/>
+        <path d="M16.5 23 Q18 24.5 19.5 23" stroke="#0F2922" stroke-width="1" stroke-linecap="round"/>
+        <rect x="12" y="27" width="12" height="3.5" rx="1.7" fill="#D4AF37"/>
+      </svg>`;
+    }
+
+    function svgRevealScene(scene) {
+      let backdrop = "";
+      if (scene === "lights") {
+        backdrop = `
+          <polygon points="140,14 106,82 174,82" fill="#184336" stroke="#D4AF37" stroke-width="1.4"/>
+          <polygon points="140,32 114,82 166,82" fill="#1D5040" stroke="#FDE68A" stroke-width="1" stroke-dasharray="3 3"/>
+          <path d="M140 8 L142 13 L147 14 L142 16 L140 21 L138 16 L133 14 L138 13 Z" fill="#FDE68A"/>
+          <circle cx="130" cy="46" r="2.5" fill="#FDE68A"/><circle cx="150" cy="58" r="2.5" fill="#9F2B2B"/><circle cx="134" cy="68" r="2.5" fill="#FDE68A"/>
+          <path d="M22 24 Q140 46 258 24" stroke="#D4AF37" stroke-width="1.1" stroke-dasharray="4 4"/>
+          <circle cx="48" cy="30" r="2.5" fill="#FDE68A"/><circle cx="232" cy="30" r="2.5" fill="#FDE68A"/>
+        `;
+      } else if (scene === "bistro") {
+        backdrop = `
+          <rect x="96" y="64" width="88" height="4" rx="2" fill="#D4AF37"/>
+          <line x1="140" y1="68" x2="140" y2="108" stroke="#D4AF37" stroke-width="2"/>
+          <rect x="135" y="48" width="10" height="16" rx="2" fill="#F8F3E6" stroke="#D4AF37" stroke-width="1"/>
+          <path d="M140 38 Q144 43 140 48 Q136 43 140 38 Z" fill="#FDE68A"/>
+          <circle cx="140" cy="42" r="12" fill="#FDE68A" opacity="0.16"/>
+          <path d="M114 48 L122 48 L120 56 L116 56 Z" stroke="#FDE68A" stroke-width="1.2"/>
+          <line x1="118" y1="56" x2="118" y2="64" stroke="#FDE68A" stroke-width="1.2"/>
+          <path d="M158 48 L166 48 L164 56 L160 56 Z" stroke="#FDE68A" stroke-width="1.2"/>
+          <line x1="162" y1="56" x2="162" y2="64" stroke="#FDE68A" stroke-width="1.2"/>
+        `;
+      } else if (scene === "cozy") {
+        backdrop = `
+          <rect x="98" y="22" width="84" height="58" rx="8" fill="#102C24" stroke="#D4AF37" stroke-width="1.4"/>
+          <line x1="140" y1="22" x2="140" y2="80" stroke="#D4AF37" stroke-width="1"/>
+          <line x1="98" y1="51" x2="182" y2="51" stroke="#D4AF37" stroke-width="1"/>
+          <circle cx="160" cy="35" r="5" fill="#FDE68A" opacity="0.85"/>
+          <circle cx="118" cy="40" r="1.6" fill="#FDE68A"/>
+          <circle cx="126" cy="64" r="1.6" fill="#FDE68A"/>
+          <path d="M112 96 Q140 82 168 96" stroke="#FDE68A" stroke-width="1.5" stroke-dasharray="3 3"/>
+        `;
+      } else if (scene === "sky") {
+        backdrop = `
+          <circle cx="140" cy="46" r="28" stroke="#D4AF37" stroke-width="1.4" stroke-dasharray="4 3"/>
+          <circle cx="140" cy="46" r="18" stroke="#FDE68A" stroke-width="1" opacity="0.6"/>
+          <circle cx="140" cy="18" r="3" fill="#FDE68A"/>
+          <circle cx="168" cy="46" r="3" fill="#FDE68A"/>
+          <circle cx="112" cy="46" r="3" fill="#FDE68A"/>
+          <path d="M24 88 L54 88 L54 66 L76 66 L76 88 L204 88 L204 62 L228 62 L228 88 L256 88" stroke="#D4AF37" stroke-width="1.2" opacity="0.7"/>
+        `;
+      } else if (scene === "play") {
+        backdrop = `
+          <rect x="114" y="34" width="52" height="36" rx="6" fill="#184336" stroke="#FDE68A" stroke-width="1.4"/>
+          <path d="M140 34 L140 70 M114 52 L166 52" stroke="#D4AF37" stroke-width="2"/>
+          <path d="M132 34 C126 24, 138 24, 140 34 C142 24, 154 24, 148 34" stroke="#FDE68A" stroke-width="1.5"/>
+          <circle cx="78" cy="36" r="3" fill="#FDE68A"/>
+          <circle cx="202" cy="32" r="3" fill="#FDE68A"/>
+          <path d="M62 56 L68 50 L74 56 L68 62 Z" stroke="#D4AF37" stroke-width="1.2"/>
+          <path d="M206 54 L212 48 L218 54 L212 60 Z" stroke="#D4AF37" stroke-width="1.2"/>
+        `;
+      } else {
+        backdrop = `
+          <path d="M108 66 C108 86, 172 86, 172 66 Z" fill="#9F2B2B" stroke="#FDE68A" stroke-width="1.4"/>
+          <line x1="104" y1="66" x2="176" y2="66" stroke="#FDE68A" stroke-width="1.6"/>
+          <path d="M126 56 Q129 48 126 40" stroke="#FDE68A" stroke-width="1.3" stroke-linecap="round"/>
+          <path d="M140 54 Q144 45 140 36" stroke="#FDE68A" stroke-width="1.3" stroke-linecap="round"/>
+          <path d="M154 56 Q157 48 154 40" stroke="#FDE68A" stroke-width="1.3" stroke-linecap="round"/>
+          <circle cx="52" cy="36" r="10" fill="#FDE68A" opacity="0.18" stroke="#D4AF37" stroke-width="1"/>
+          <circle cx="228" cy="36" r="10" fill="#FDE68A" opacity="0.18" stroke="#D4AF37" stroke-width="1"/>
+        `;
+      }
+
+      return `
+      <svg viewBox="0 0 280 132" width="260" height="122" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="30" cy="18" r="1.5" fill="#FDE68A" opacity="0.7"/>
+        <circle cx="248" cy="20" r="1.5" fill="#FDE68A" opacity="0.7"/>
+        ${backdrop}
+        <line x1="20" y1="116" x2="260" y2="116" stroke="#D4AF37" stroke-width="1" opacity="0.5"/>
+        <g transform="translate(82, 46)">
+          <path d="M12 20 C12 8, 34 8, 34 20 Z" fill="#1D4B3E" stroke="#FDE68A" stroke-width="1.4"/>
+          <circle cx="23" cy="8" r="3" fill="#FDE68A"/>
+          <circle cx="23" cy="27" r="11.5" fill="#F8F3E6" stroke="#FDE68A" stroke-width="1.4"/>
+          <circle cx="19.5" cy="27" r="1.2" fill="#0F2922"/>
+          <circle cx="26.5" cy="27" r="1.2" fill="#0F2922"/>
+          <path d="M21 31 Q23 33 25 31" stroke="#0F2922" stroke-width="1.1" stroke-linecap="round"/>
+          <rect x="14" y="38" width="18" height="5" rx="2.5" fill="#9F2B2B"/>
+          <path d="M13 43 L33 43 L36 69 L10 69 Z" fill="#183D33" stroke="#FDE68A" stroke-width="1.4"/>
+        </g>
+        <path d="M140 72 C140 69, 136 67, 134 70 C132 73, 140 78, 140 78 C140 78, 148 73, 146 70 C144 67, 140 69, 140 72 Z" fill="#FDE68A"/>
+        <g transform="translate(152, 46)">
+          <path d="M11 25 C11 10, 35 10, 35 25" stroke="#D4AF37" stroke-width="1.6"/>
+          <circle cx="11" cy="27" r="4" fill="#FDE68A"/>
+          <circle cx="35" cy="27" r="4" fill="#FDE68A"/>
+          <circle cx="23" cy="27" r="11.5" fill="#F8F3E6" stroke="#FDE68A" stroke-width="1.4"/>
+          <circle cx="19.5" cy="27" r="1.2" fill="#0F2922"/>
+          <circle cx="26.5" cy="27" r="1.2" fill="#0F2922"/>
+          <path d="M21 31 Q23 33 25 31" stroke="#0F2922" stroke-width="1.1" stroke-linecap="round"/>
+          <rect x="14" y="38" width="18" height="5" rx="2.5" fill="#D4AF37"/>
+          <path d="M12 43 L34 43 L38 69 L8 69 Z" fill="#9F2B2B" stroke="#FDE68A" stroke-width="1.4"/>
+        </g>
+      </svg>`;
+    }
+
+    // ==========================================
+    // 4. 状态管理与核心逻辑
+    // ==========================================
+    const state = {
+      role: null,
+      qIndex: 0,
+      answers: [],
+      myCode: null,
+      matchMale: null,
+      matchFemale: null
+    };
+
+    const LETTERS = ["A", "B", "C", "D", "E", "F"];
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function switchView(viewId) {
+      ["viewHome", "viewQuiz", "viewResult", "viewMatcher"].forEach(id => {
+        document.getElementById(id).classList.toggle("hidden", id !== viewId);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function computeMysteryNumber(answers) {
+      const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+      answers.forEach(n => { counts[n] = (counts[n] || 0) + 1; });
+
+      const maxAll = Math.max(...Object.values(counts));
+      let candidates = Object.keys(counts).map(Number).filter(k => counts[k] === maxAll);
+      if (candidates.length === 1) return candidates[0];
+
+      const tailCounts = {};
+      candidates.forEach(c => { tailCounts[c] = 0; });
+      for (let i = 17; i < 22; i++) {
+        const val = answers[i];
+        if (tailCounts[val] !== undefined) tailCounts[val]++;
+      }
+      const maxTail = Math.max(...Object.values(tailCounts));
+      candidates = candidates.filter(c => tailCounts[c] === maxTail);
+      if (candidates.length === 1) return candidates[0];
+
+      const q22 = answers[21];
+      if (candidates.includes(q22)) return q22;
+      return candidates[0];
+    }
+
+    // ==========================================
+    // 5. 答题页渲染
+    // ==========================================
+    function startQuiz(role) {
+      state.role = role;
+      state.qIndex = 0;
+      state.answers = new Array(22).fill(null);
+      renderQuizQuestion();
+      switchView("viewQuiz");
+    }
+
+    function renderQuizQuestion() {
+      const list = state.role === "male" ? MALE_QUESTIONS : FEMALE_QUESTIONS;
+      const item = list[state.qIndex];
+      const numStr = String(state.qIndex + 1).padStart(2, "0");
+
+      document.getElementById("quizProgressText").textContent = `${numStr}/22`;
+      document.getElementById("quizProgressFill").style.width = `${((state.qIndex + 1) / 22) * 100}%`;
+      document.getElementById("quizRoleIcon").innerHTML = svgRoleMini(state.role);
+      document.getElementById("quizRoleBadge").textContent = state.role === "male" ? "A 卷 · 男生入口" : "B 卷 · 女生入口";
+      document.getElementById("quizQuestionText").textContent = `${state.qIndex + 1}. ${item.q}`;
+
+      const prevBtn = document.getElementById("btnPrevQuestion");
+      prevBtn.style.visibility = state.qIndex === 0 ? "hidden" : "visible";
+
+      const optsContainer = document.getElementById("quizOptionsList");
+      optsContainer.innerHTML = "";
+      const currentPicked = state.answers[state.qIndex];
+
+      item.opts.forEach((optText, idx) => {
+        const val = idx + 1;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn" + (currentPicked === val ? " selected" : "");
+        btn.innerHTML = `<span class="option-letter">${LETTERS[idx]}</span><span>${optText}</span>`;
+        btn.addEventListener("click", () => handleSelectOption(val, btn));
+        optsContainer.appendChild(btn);
+      });
+    }
+
+    function handleSelectOption(val, btnEl) {
+      state.answers[state.qIndex] = val;
+      document.querySelectorAll("#quizOptionsList .option-btn").forEach(b => b.classList.remove("selected"));
+      btnEl.classList.add("selected");
+
+      setTimeout(() => {
+        if (state.qIndex < 21) {
+          state.qIndex++;
+          renderQuizQuestion();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else {
+          const code = computeMysteryNumber(state.answers);
+          state.myCode = code;
+          if (state.role === "male") state.matchMale = code;
+          if (state.role === "female") state.matchFemale = code;
+          showPersonalResult(code);
+        }
+      }, 150);
+    }
+
+    function showPersonalResult(code) {
+      document.getElementById("resultRoleTag").textContent =
+        state.role === "male" ? "✦ 男生专属神秘数字已封印 ✦" : "✦ 女生专属神秘数字已封印 ✦";
+      document.getElementById("resultDigitText").textContent = String(code);
+      switchView("viewResult");
+    }
+
+    // ==========================================
+    // 6. 数字密码合拍器渲染（首页 & 独立解码页）
+    // ==========================================
+    function buildMatcherUI(containerEl, onUnlock) {
+      containerEl.innerHTML = `
+        <div class="num-selector-group">
+          <div class="num-selector-label">
+            <span>男方神秘数字</span>
+            <span style="color:var(--muted);font-size:12px;">${state.matchMale ? "已选：" + state.matchMale : "请选择 1–6"}</span>
+          </div>
+          <div class="num-grid" data-gender="male">
+            ${[1, 2, 3, 4, 5, 6].map(n => `<button type="button" class="num-chip ${state.matchMale === n ? "active" : ""}" data-val="${n}">${n}</button>`).join("")}
+          </div>
+        </div>
+
+        <div class="num-selector-group">
+          <div class="num-selector-label">
+            <span>女方神秘数字</span>
+            <span style="color:var(--muted);font-size:12px;">${state.matchFemale ? "已选：" + state.matchFemale : "请选择 1–6"}</span>
+          </div>
+          <div class="num-grid" data-gender="female">
+            ${[1, 2, 3, 4, 5, 6].map(n => `<button type="button" class="num-chip ${state.matchFemale === n ? "active" : ""}" data-val="${n}">${n}</button>`).join("")}
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-solid-gold matcher-unlock-btn">解锁圣诞专属约会地点</button>
+      `;
+
+      containerEl.querySelectorAll(".num-grid").forEach(grid => {
+        const gender = grid.dataset.gender;
+        grid.querySelectorAll(".num-chip").forEach(chip => {
+          chip.addEventListener("click", () => {
+            const val = Number(chip.dataset.val);
+            if (gender === "male") state.matchMale = val;
+            else state.matchFemale = val;
+            syncAllMatcherUIs();
+            if (state.matchMale && state.matchFemale && containerEl.id === "matcherSelectorArea") {
+              renderRevealCard();
+            }
+          });
+        });
+      });
+
+      containerEl.querySelector(".matcher-unlock-btn").addEventListener("click", () => {
+        if (!state.matchMale || !state.matchFemale) {
+          showToast("请先分别选择男方与女方的神秘数字（1–6）");
+          return;
+        }
+        onUnlock();
+      });
+    }
+
+    function syncAllMatcherUIs() {
+      buildMatcherUI(document.getElementById("homeMatcherContainer"), () => {
+        openMatcherView(true);
+      });
+      buildMatcherUI(document.getElementById("matcherSelectorArea"), () => {
+        renderRevealCard();
+      });
+    }
+
+    function openMatcherView(autoReveal) {
+      syncAllMatcherUIs();
+      if (autoReveal && state.matchMale && state.matchFemale) {
+        renderRevealCard();
+      } else {
+        document.getElementById("revealCardArea").classList.add("hidden");
+      }
+      switchView("viewMatcher");
+    }
+
+    function renderRevealCard() {
+      const key = `${state.matchMale}-${state.matchFemale}`;
+      const info = MATRIX[key];
+      if (!info) return;
+
+      document.getElementById("revealPairBadge").textContent = `男 ${state.matchMale} × 女 ${state.matchFemale}`;
+      document.getElementById("revealPlaceTitle").textContent = info.place;
+      document.getElementById("revealSvgBox").innerHTML = svgRevealScene(info.scene);
+      document.getElementById("revealVibeText").textContent = info.vibe;
+
+      const ul = document.getElementById("revealTodoList");
+      ul.innerHTML = info.todos.map(t => `<li>${t}</li>`).join("");
+
+      const area = document.getElementById("revealCardArea");
+      area.classList.remove("hidden");
+      area.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    // ==========================================
+    // 7. 一键生成纯 Canvas 海报（零外部依赖）
+    // ==========================================
+    function wrapTextLines(ctx, text, maxWidth) {
+      const chars = Array.from(text);
+      const lines = [];
+      let line = "";
+      for (let i = 0; i < chars.length; i++) {
+        const test = line + chars[i];
+        if (ctx.measureText(test).width > maxWidth && line.length > 0) {
+          lines.push(line);
+          line = chars[i];
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+      return lines;
+    }
+
+    function drawChibiCoupleOnCanvas(ctx, cx, cy, scene) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(212, 175, 55, 0.55)";
+      ctx.fillStyle = "rgba(253, 230, 138, 0.14)";
+      if (scene === "lights") {
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - 72);
+        ctx.lineTo(cx - 56, cy + 28);
+        ctx.lineTo(cx + 56, cy + 28);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (scene === "sky") {
+        ctx.beginPath();
+        ctx.arc(cx, cy - 22, 46, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (scene === "cozy") {
+        ctx.strokeRect(cx - 54, cy - 62, 108, 72);
+      }
+      ctx.restore();
+
+      const bx = cx - 44;
+      const by = cy + 8;
+      ctx.fillStyle = "#1D4B3E";
+      ctx.strokeStyle = "#FDE68A";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(bx, by - 22, 20, Math.PI, 0);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#FDE68A";
+      ctx.beginPath();
+      ctx.arc(bx, by - 44, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#F8F3E6";
+      ctx.beginPath();
+      ctx.arc(bx, by - 10, 20, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#0F2922";
+      ctx.beginPath();
+      ctx.arc(bx - 6, by - 10, 2.2, 0, Math.PI * 2);
+      ctx.arc(bx + 6, by - 10, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#183D33";
+      ctx.beginPath();
+      ctx.moveTo(bx - 16, by + 12);
+      ctx.lineTo(bx + 16, by + 12);
+      ctx.lineTo(bx + 20, by + 54);
+      ctx.lineTo(bx - 20, by + 54);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#9F2B2B";
+      ctx.fillRect(bx - 16, by + 8, 32, 9);
+
+      const gx = cx + 44;
+      const gy = cy + 8;
+      ctx.strokeStyle = "#D4AF37";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(gx, gy - 14, 22, Math.PI, 0);
+      ctx.stroke();
+      ctx.fillStyle = "#FDE68A";
+      ctx.beginPath();
+      ctx.arc(gx - 22, gy - 10, 6, 0, Math.PI * 2);
+      ctx.arc(gx + 22, gy - 10, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#F8F3E6";
+      ctx.strokeStyle = "#FDE68A";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(gx, gy - 10, 20, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#0F2922";
+      ctx.beginPath();
+      ctx.arc(gx - 6, gy - 10, 2.2, 0, Math.PI * 2);
+      ctx.arc(gx + 6, gy - 10, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#9F2B2B";
+      ctx.beginPath();
+      ctx.moveTo(gx - 17, by + 12);
+      ctx.lineTo(gx + 17, by + 12);
+      ctx.lineTo(gx + 23, by + 54);
+      ctx.lineTo(gx - 23, by + 54);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#D4AF37";
+      ctx.fillRect(gx - 16, by + 8, 32, 9);
+
+      ctx.fillStyle = "#FDE68A";
+      ctx.font = "22px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("♥", cx, cy + 28);
+    }
+
+    function generatePoster() {
+      const key = `${state.matchMale}-${state.matchFemale}`;
+      const info = MATRIX[key];
+      if (!info) return;
+
+      const canvas = document.createElement("canvas");
+      const W = 750;
+      const H = 1220;
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext("2d");
+
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+      bgGrad.addColorStop(0, "#13342B");
+      bgGrad.addColorStop(0.5, "#0F2922");
+      bgGrad.addColorStop(1, "#091A15");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      for (let i = 0; i < 45; i++) {
+        const sx = (i * 173) % W;
+        const sy = (i * 251) % H;
+        ctx.fillStyle = "rgba(253, 230, 138, 0.25)";
+        ctx.beginPath();
+        ctx.arc(sx, sy, (i % 3) + 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.strokeStyle = "#D4AF37";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(28, 28, W - 56, H - 56);
+      ctx.strokeStyle = "rgba(212, 175, 55, 0.4)";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(42, 42, W - 84, H - 84);
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#D4AF37";
+      ctx.font = "600 20px sans-serif";
+      ctx.fillText("✦  2026 圣诞夜神秘信封  ✦", W / 2, 102);
+
+      ctx.fillStyle = "rgba(212, 175, 55, 0.16)";
+      ctx.strokeStyle = "#D4AF37";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(W / 2 - 125, 132, 250, 44, 22);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#FDE68A";
+      ctx.font = "bold 22px sans-serif";
+      ctx.fillText(`男方 ${state.matchMale}  ×  女方 ${state.matchFemale}`, W / 2, 162);
+
+      ctx.fillStyle = "rgba(10, 28, 23, 0.72)";
+      ctx.strokeStyle = "rgba(212, 175, 55, 0.35)";
+      ctx.beginPath();
+      ctx.roundRect(76, 204, W - 152, 230, 18);
+      ctx.fill();
+      ctx.stroke();
+      drawChibiCoupleOnCanvas(ctx, W / 2, 316, info.scene);
+
+      ctx.fillStyle = "#FDE68A";
+      ctx.font = "bold 34px 'Songti SC', 'PingFang SC', serif";
+      const titleLines = wrapTextLines(ctx, info.place, W - 150);
+      let curY = 496;
+      titleLines.forEach(line => {
+        ctx.fillText(line, W / 2, curY);
+        curY += 46;
+      });
+
+      curY += 16;
+      ctx.textAlign = "left";
+      ctx.fillStyle = "rgba(15, 41, 34, 0.8)";
+      ctx.strokeStyle = "rgba(212, 175, 55, 0.35)";
+      ctx.font = "22px sans-serif";
+      const vibeLines = wrapTextLines(ctx, info.vibe, W - 180);
+      const vibeBoxH = 68 + vibeLines.length * 34;
+
+      ctx.beginPath();
+      ctx.roundRect(68, curY, W - 136, vibeBoxH, 16);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#D4AF37";
+      ctx.font = "bold 20px sans-serif";
+      ctx.fillText("✦ 氛围亮点", 96, curY + 38);
+
+      ctx.fillStyle = "#F8F3E6";
+      ctx.font = "22px sans-serif";
+      let vy = curY + 76;
+      vibeLines.forEach(line => {
+        ctx.fillText(line, 96, vy);
+        vy += 34;
+      });
+
+      curY += vibeBoxH + 24;
+      ctx.font = "22px sans-serif";
+      let todoWrapped = [];
+      info.todos.forEach(t => {
+        const lines = wrapTextLines(ctx, "• " + t, W - 180);
+        todoWrapped.push(lines);
+      });
+      const totalTodoLines = todoWrapped.reduce((s, arr) => s + arr.length, 0);
+      const todoBoxH = 68 + totalTodoLines * 34 + (todoWrapped.length - 1) * 10;
+
+      ctx.fillStyle = "rgba(15, 41, 34, 0.8)";
+      ctx.strokeStyle = "rgba(212, 175, 55, 0.35)";
+      ctx.beginPath();
+      ctx.roundRect(68, curY, W - 136, todoBoxH, 16);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#D4AF37";
+      ctx.font = "bold 20px sans-serif";
+      ctx.fillText("✦ 必做小事", 96, curY + 38);
+
+      ctx.fillStyle = "#F8F3E6";
+      ctx.font = "22px sans-serif";
+      let ty = curY + 76;
+      todoWrapped.forEach(lines => {
+        lines.forEach(l => {
+          ctx.fillText(l, 96, ty);
+          ty += 34;
+        });
+        ty += 10;
+      });
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#B8C7BE";
+      ctx.font = "18px sans-serif";
+      ctx.fillText("圣诞节约会地点测试 · 专属双人约会盲盒", W / 2, H - 72);
+
+      const dataUrl = canvas.toDataURL("image/png");
+      document.getElementById("posterPreviewImg").src = dataUrl;
+      document.getElementById("btnDownloadPoster").href = dataUrl;
+      document.getElementById("posterModal").classList.remove("hidden");
+    }
+
+    // ==========================================
+    // 8. 初始化与事件绑定
+    // ==========================================
+    function initSnow() {
+      const layer = document.getElementById("snowLayer");
+      const count = 24;
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("span");
+        el.className = "snowflake";
+        el.textContent = i % 3 === 0 ? "✦" : "•";
+        el.style.left = `${(i * 4.3) % 100}%`;
+        el.style.animationDuration = `${7 + (i % 6) * 1.8}s`;
+        el.style.animationDelay = `${-(i * 0.9)}s`;
+        el.style.fontSize = `${8 + (i % 4) * 2}px`;
+        layer.appendChild(el);
+      }
+    }
+
+    function copyTextFallback(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).catch(() => legacyCopy(text));
+      }
+      legacyCopy(text);
+      return Promise.resolve();
+    }
+
+    function legacyCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function initApp() {
+      initSnow();
+      document.getElementById("heroIllustration").innerHTML = svgHeroCouple();
+      document.getElementById("iconMaleMini").innerHTML = svgRoleMini("male");
+      document.getElementById("iconFemaleMini").innerHTML = svgRoleMini("female");
+
+      syncAllMatcherUIs();
+
+      document.getElementById("btnStartMale").addEventListener("click", () => startQuiz("male"));
+      document.getElementById("btnStartFemale").addEventListener("click", () => startQuiz("female"));
+
+      document.getElementById("btnQuizBackHome").addEventListener("click", () => switchView("viewHome"));
+      document.getElementById("btnPrevQuestion").addEventListener("click", () => {
+        if (state.qIndex > 0) {
+          state.qIndex--;
+          renderQuizQuestion();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      });
+
+      document.getElementById("btnCopyMyCode").addEventListener("click", () => {
+        const msg = `我的圣诞神秘数字是【${state.myCode}】，快把你的数字发给我，一起在合拍器解锁我们的圣诞约会地点！`;
+        copyTextFallback(msg).then(() => showToast("已复制你的神秘数字，快发给对方吧！"));
+      });
+
+      document.getElementById("btnGoToMatcher").addEventListener("click", () => openMatcherView(false));
+      document.getElementById("btnRetakeQuiz").addEventListener("click", () => switchView("viewHome"));
+      document.getElementById("btnMatcherBackHome").addEventListener("click", () => switchView("viewHome"));
+
+      document.getElementById("btnResetMatch").addEventListener("click", () => {
+        state.matchMale = null;
+        state.matchFemale = null;
+        document.getElementById("revealCardArea").classList.add("hidden");
+        syncAllMatcherUIs();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      document.getElementById("btnGeneratePoster").addEventListener("click", generatePoster);
+      document.getElementById("btnClosePosterModal").addEventListener("click", () => {
+        document.getElementById("posterModal").classList.add("hidden");
+      });
+      document.getElementById("posterModal").addEventListener("click", (e) => {
+        if (e.target.id === "posterModal") {
+          document.getElementById("posterModal").classList.add("hidden");
+        }
+      });
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
